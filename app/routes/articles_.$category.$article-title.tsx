@@ -17,13 +17,22 @@ import * as styles from './article.css';
  * Kept narrow on purpose: changing og:url of an already shared post resets its share counts.
  */
 const PERMALINK_SHARE_URL_SERIES = ['ai'];
+/** Posts published from this date on have never been shared under the title URL, so they use the permalink too. */
+const PERMALINK_SHARE_URL_SINCE = new Date('2026-12-01T00:00:00+09:00');
 
-function getShareSlug(article: { permalink?: string; series?: string } | undefined, title: string) {
-  if (article?.permalink != null && article.series != null && PERMALINK_SHARE_URL_SERIES.includes(article.series)) {
-    return article.permalink;
+function getShareSlug(
+  article: { permalink?: string; series?: string; lastUpdatedAt?: string } | undefined,
+  title: string,
+) {
+  if (article?.permalink == null) {
+    return title;
   }
 
-  return title;
+  const inSeries = article.series != null && PERMALINK_SHARE_URL_SERIES.includes(article.series);
+  const publishedAt = article.lastUpdatedAt != null ? new Date(article.lastUpdatedAt) : null;
+  const isNewPost = publishedAt != null && !Number.isNaN(publishedAt.getTime()) && publishedAt >= PERMALINK_SHARE_URL_SINCE;
+
+  return inSeries || isNewPost ? article.permalink : title;
 }
 
 export const meta: MetaFunction<typeof loader> = ({ data }) => {

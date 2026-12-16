@@ -21,6 +21,8 @@ import { urlToLink } from './url-to-link.js';
  * Series whose posts get an auto-generated thumbnail when the frontmatter has no `thumbnail`.
  */
 const AUTO_THUMBNAIL_SERIES = ['ai'];
+/** frontmatter value that asks for a generated thumbnail on any post */
+const AUTO_THUMBNAIL_VALUE = 'auto';
 const AUTO_THUMBNAIL_DIRECTORY = 'thumbnails';
 
 interface ThumbnailOptions {
@@ -71,7 +73,15 @@ async function buildArticle(text: string, thumbnails?: ThumbnailOptions) {
   let content = html;
   let thumbnail = attr.thumbnail;
 
-  if (thumbnails != null && thumbnail == null && attr.series != null && AUTO_THUMBNAIL_SERIES.includes(attr.series)) {
+  // `thumbnail: auto` opts any post in; posts in an auto-thumbnail series get one when `thumbnail` is not set.
+  const wantsAutoThumbnail = thumbnail === AUTO_THUMBNAIL_VALUE
+    || (thumbnail == null && attr.series != null && AUTO_THUMBNAIL_SERIES.includes(attr.series));
+
+  if (thumbnail === AUTO_THUMBNAIL_VALUE) {
+    thumbnail = undefined;
+  }
+
+  if (thumbnails != null && wantsAutoThumbnail) {
     if (attr.permalink == null) {
       console.warn(`[content-layer] auto thumbnail needs a permalink: ${attr.title}`);
     } else {
