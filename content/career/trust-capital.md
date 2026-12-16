@@ -1,5 +1,5 @@
 ---
-title: '신뢰 자본은 잘못이 없다'
+title: 'Comfort Zone이라는 오해'
 date: 2026-12-16 12:00:00
 category: career
 draft: false
