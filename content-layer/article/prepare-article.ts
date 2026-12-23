@@ -13,6 +13,7 @@ import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
 import { generateThumbnail } from './generate-thumbnail.js';
+import { remarkGfmTable } from './gfm-table.js';
 import { highlightText } from './highlight-text.js';
 import { Article, ArticleFrontMatter, Category, Title } from './types';
 import { urlToLink } from './url-to-link.js';
@@ -138,6 +139,7 @@ async function parseMarkdown(text: string) {
   const description = attributes.description ?? extractPlainText(body, { maxChars: 155 });
   const html = await unified()
     .use(remarkParse)
+    .use(remarkGfmTable)
     .use(remarkRehype)
     .use(rehypeShiki, {
       themes: {
